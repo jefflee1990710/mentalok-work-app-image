@@ -1,0 +1,18 @@
+{
+  "sdkVersion": 2, "id": "mentalok.workimage", "name": "WorkImage", "version": "0.1.0",
+  "icon":"icon.png",
+  "runtime": {"type":"web","entry":"dist/index.html"},
+  "permissions": ["files","system","workflow","agent.tools"],
+  "fileAssociations": [{"extensions":[".jpg",".jpeg",".png",".webp"],"actions":["open"]}],
+  "tools": [
+    {"name":"image_info","description":"Empty input returns the active WorkImage token. Send JSON {\"token\":\"...\"} to read live dimensions, edit state and revision. Check the returned token."},
+    {"name":"flip_x","description":"Flip horizontally (no save). Send JSON {\"token\":\"...\",\"revision\":\"...\"} from image_info. Empty input gets token. Verify result token."},
+    {"name":"flip_y","description":"Flip vertically without saving. Send JSON {token,revision} from image_info. Check result token."},
+    {"name":"crop","description":"Set crop using JSON {token,revision,x,y,width,height} in full image pixels after flips, before rotation. Keeps existing output resize. Verify result token."},
+    {"name":"rotate","description":"Set absolute clockwise rotation using JSON {token,revision,degrees}. Allowed: -90, 0, 90, 180. Keeps output resize. Verify result token."},
+    {"name":"resize","description":"Set output pixel size with JSON {token,revision,width,height}. Max 4096 per side and 8 MP. Specify both dimensions. Verify result token."},
+    {"name":"annotate","description":"Add text in full image pixels before rotation. JSON {token,revision,x,y,text,fontSize?,color?}. Max 500 chars, size 6-256, #RRGGBB. Verify token."},
+    {"name":"adjust","description":"Set brightness (-1 to 1) and/or contrast (-100 to 100). JSON {token,revision,brightness?,contrast?}. Preserves other edits. Check token."},
+    {"name":"export_image","description":"Open Save As for the current image with JSON {token,revision,format}. Format: png, jpeg or webp. User picks destination. Verify token. Never retry blindly."}
+  ]
+}

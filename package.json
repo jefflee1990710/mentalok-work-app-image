@@ -1,0 +1,29 @@
+{
+  "name": "mentalok-workimage",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "validate": "node node_modules/@mentalok.io/app-sdk/pack.js --validate",
+    "smoke": "node tests/smoke.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build --base ./ && node node_modules/@mentalok.io/app-sdk/pack.js"
+  },
+  "dependencies": {
+    "@mentalok.io/app-sdk": "0.7.0",
+    "image-size": "^2.4.0",
+    "konva": "9.3.6",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "playwright-core": "^1.55.0",
+    "pngjs": "^7.0.0",
+    "typescript": "5.9.3",
+    "vite": "^7"
+  }
+}
