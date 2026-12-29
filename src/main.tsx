@@ -1,4 +1,5 @@
 'use client';
+import {agentActions,agentFrame} from '@mentalok.io/app-sdk/agent';
 /** @module workimage/main — offline image document and host file lifecycle. */
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -84,6 +85,13 @@ function App(){
   },[doc,shown,busy]);
   return <main lang={lang}>
     <header><strong>WorkImage</strong><span>{doc && `${dirty?'● ':''}${doc.image.name} · ${doc.image.naturalWidth} × ${doc.image.naturalHeight}`}</span>
+      {hosted&&doc&&<button className="action" disabled={busy} onClick={()=>{
+        try{
+          const {revision,...info}=doc.info();
+          agentActions({context:[agentFrame(doc.frame(revision),doc.image.name),{type:'selection',title:'WorkImage',text:JSON.stringify(info)}],
+            actions:['Describe this image','Extract visible text','Translate visible text','Write a caption','Generate alt text','Suggest a crop','Review the design and layout','Write an Instagram and Facebook post']});
+        }catch{show(t().error);}
+      }}>AI</button>}
       {doc && <><button className="action" disabled={busy} onClick={open}>{l.open}</button><ExportControls labels={l} format={format} setFormat={setFormat} busy={busy} save={()=>void guard(save).catch(()=>{})}/></>}
     </header>
     <input ref={input} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void guard(()=>load(file)).catch(()=>{});}}/>

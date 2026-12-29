@@ -1,8 +1,8 @@
 {
-  "sdkVersion": 2, "id": "mentalok.workimage", "name": "WorkImage", "version": "0.1.1",
+  "sdkVersion": 2, "id": "mentalok.workimage", "name": "WorkImage", "version": "0.1.2",
   "icon":"icon.png",
   "runtime": {"type":"web","entry":"dist/index.html"},
-  "permissions": ["files","system","workflow","agent.tools"],
+  "permissions": ["files","system","workflow","agent.tools", "agent.draft", "agent.message", "agent.request"],
   "fileAssociations": [{"extensions":[".jpg",".jpeg",".png",".webp"],"actions":["open"]}],
   "tools": [
     {"name":"image_info","description":"Empty input returns the active WorkImage token. Send JSON {\"token\":\"...\"} to read live dimensions, edit state and revision. Check the returned token."},

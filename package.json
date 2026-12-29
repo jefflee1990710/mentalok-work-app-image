@@ -1,7 +1,7 @@
 {
   "name": "mentalok-workimage",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,7 @@
     "build": "vite build --base ./ && node node_modules/@mentalok.io/app-sdk/pack.js"
   },
   "dependencies": {
-    "@mentalok.io/app-sdk": "0.7.0",
+    "@mentalok.io/app-sdk": "file:vendor/mentalok.io-app-sdk-0.10.0.tgz",
     "image-size": "^2.4.0",
     "konva": "9.3.6",
     "react": "18.3.1",

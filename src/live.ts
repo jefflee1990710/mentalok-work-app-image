@@ -28,17 +28,21 @@ export function editor(image:HTMLImageElement,changed:(dirty:boolean)=>void){
     const after=info();
     return {...after,status:model.snapshot().design===next && after.revision!==job.revision?'applied':'unverified'};
   }
-  function render(expected:string,format:Format){
+  function frame(expected:string){
     const {revision,design}=model.snapshot();
     if(expected!==revision)throw Error('conflict');
     const canvas=document.createElement('canvas');
     draw(canvas,image,design);
+    return canvas;
+  }
+  function render(expected:string,format:Format){
+    const canvas=frame(expected);
     const data=canvas.toDataURL(`image/${format}`,0.92);
     canvas.width=0;
     if(!data.startsWith(`data:image/${format};base64,`))throw Error('export');
     return data;
   }
-  return {token,image,model,info,execute,render,get dirty(){return model.snapshot().dirty;},markSaved:model.markSaved};
+  return {token,image,model,info,execute,frame,render,get dirty(){return model.snapshot().dirty;},markSaved:model.markSaved};
 }
 export type Editor=ReturnType<typeof editor>;
 
