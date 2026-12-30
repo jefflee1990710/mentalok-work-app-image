@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {checkSize, inspect, readLimited, MAX_BYTES} from '../src/image.ts';
+import {checkSize, fitSize, inspect, readLimited, MAX_BYTES} from '../src/image.ts';
 
 test('bounds streams and rejects invalid dimensions, disguised SVG and huge headers',async()=>{
   assert.throws(()=>checkSize(0,10));
@@ -11,8 +11,18 @@ test('bounds streams and rejects invalid dimensions, disguised SVG and huge head
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA','base64');
   assert.equal(inspect(png),'image/png');
   png.writeUInt32BE(65535,16);
-  assert.throws(()=>inspect(png));
+  assert.equal(inspect(png),'image/png');
   await assert.rejects(readLimited([new Uint8Array(MAX_BYTES),new Uint8Array(1)]));
+});
+
+test('oversized images shrink to the editor limits instead of refusing to open',()=>{
+  assert.deepEqual(fitSize(100,50),{width:100,height:50});
+  const wide=fitSize(4110,480);
+  assert.ok(wide.width<=4096 && wide.height<=4096 && wide.width*wide.height<=8_000_000);
+  assert.equal(wide.width,4096);
+  const page=fitSize(2475,3500);
+  assert.ok(page.width<=4096 && page.height<=4096 && page.width*page.height<=8_000_000);
+  assert.ok(page.width<2475 && page.height<3500);
 });
 
 test('active-view rejects other views, expired requests and stale replies',()=>{

@@ -2,8 +2,19 @@
 import {imageSize} from 'image-size';
 
 export const MAX_BYTES = 12 * 1024 ** 2;
+const MAX_SIDE=4096, MAX_PIXELS=8_000_000;
 export function checkSize(w:number, h:number) {
-  if (![w,h].every(n=>Number.isInteger(n) && n>0 && n<=4096) || w*h>8_000_000) throw Error('影像上限為 800 萬像素，單邊最多 4096 px。');
+  if (![w,h].every(n=>Number.isInteger(n) && n>0 && n<=MAX_SIDE) || w*h>MAX_PIXELS) throw Error('影像上限為 800 萬像素，單邊最多 4096 px。');
+}
+export function fitSize(w:number, h:number) {
+  if (![w,h].every(n=>Number.isInteger(n) && n>0)) throw Error('影像尺寸無效。');
+  if (w<=MAX_SIDE && h<=MAX_SIDE && w*h<=MAX_PIXELS) return {width:w,height:h};
+  const scale=Math.min(MAX_SIDE/w, MAX_SIDE/h, Math.sqrt(MAX_PIXELS/(w*h)));
+  let width=Math.max(1,Math.floor(w*scale)), height=Math.max(1,Math.floor(h*scale));
+  while (width>MAX_SIDE || height>MAX_SIDE || width*height>MAX_PIXELS) {
+    if (width>=height) width--; else height--;
+  }
+  return {width,height};
 }
 export async function readLimited(source:AsyncIterable<Uint8Array>|Iterable<Uint8Array>) {
   let size=0;
@@ -30,7 +41,7 @@ export function inspect(bytes:Uint8Array) {
     if(view.getUint32(i+4)===0x49444154) break;
   }
   const {width,height}=imageSize(bytes);
-  checkSize(width,height);
+  fitSize(width,height);
   return jpeg?'image/jpeg':png?'image/png':'image/webp';
 }
 export async function decode(bytes:Uint8Array<ArrayBuffer>, name:string) {
@@ -44,6 +55,15 @@ export async function decode(bytes:Uint8Array<ArrayBuffer>, name:string) {
     reader.readAsDataURL(new Blob([bytes],{type:mime}));
   });
   await image.decode();
-  checkSize(image.naturalWidth,image.naturalHeight);
-  return image;
+  const fitted=fitSize(image.naturalWidth,image.naturalHeight);
+  if (fitted.width===image.naturalWidth && fitted.height===image.naturalHeight) return image;
+  const canvas=document.createElement('canvas');
+  canvas.width=fitted.width; canvas.height=fitted.height;
+  canvas.getContext('2d')!.drawImage(image,0,0,fitted.width,fitted.height);
+  const scaled=new Image();
+  scaled.name=name;
+  scaled.src=canvas.toDataURL(mime);
+  await scaled.decode();
+  checkSize(scaled.naturalWidth,scaled.naturalHeight);
+  return scaled;
 }

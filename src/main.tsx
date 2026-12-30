@@ -97,7 +97,7 @@ function App(){
     <input ref={input} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void guard(()=>load(file)).catch(()=>{});}}/>
     {message && <aside role="status">{message}</aside>}
     {doc?<ImageEditor key={version} doc={doc} l={l}/>:
-      <article><h1>{l.title}</h1><p>PNG / JPEG / WebP · ≤ 12 MiB · ≤ 8 MP · ≤ 4096 px</p>
+      <article><h1>{l.title}</h1><p>PNG / JPEG / WebP · ≤ 12 MiB · 開啟後 ≤ 8 MP · ≤ 4096 px</p>
       <button className="action primary" disabled={busy} onClick={open}>{l.open}</button></article>}
   </main>;
 }

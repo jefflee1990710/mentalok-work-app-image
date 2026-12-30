@@ -118,5 +118,9 @@ try{
   await p.evaluate(()=>window.load());
   await until(()=>state.views.length===1 && state.views[0].token!==token);
   assert.equal(call('flip_x',JSON.stringify({token,revision:after.revision})).status,'conflict');
+  const wide=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=4110;c.height=40;c.getContext('2d').fillRect(0,0,4110,40);return c.toDataURL().split(',')[1];});
+  await p.locator('input[type=file]').first().setInputFiles({name:'wide.png',mimeType:'image/png',buffer:Buffer.from(wide,'base64')});
+  await p.getByText('wide.png · 4096 × 39').waitFor();
+  await p.waitForSelector('canvas');
   assert.deepEqual(errors,[]);
 }finally{await browser.close();await server.close();}
